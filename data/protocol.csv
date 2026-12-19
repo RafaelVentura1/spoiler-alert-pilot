@@ -1,0 +1,14 @@
+field,value
+predictor,Qwen/Qwen3-32B
+extra_predictor,"{""chat_template_kwargs"": {""enable_thinking"": false}}"
+juez,Qwen/Qwen3-8B
+extra_juez,"{""chat_template_kwargs"": {""enable_thinking"": false}}"
+parametros_juez,"{""temperature"": 0.0, ""max_tokens"": 10}"
+parametros_predictor,"{""temperature"": 1.2, ""top_p"": 0.95, ""max_tokens"": 150}"
+vllm,0.35.0
+imagen,vllm/vllm-openai:latest
+gpu,NVIDIA H200
+n_por_posicion,100
+fecha,2026-12-19T14:25:37Z
+proveedor,"RunPod, H200 SXM (alquilada por horas)"
+fecha_medida,2026-12-19

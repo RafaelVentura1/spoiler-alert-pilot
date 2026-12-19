@@ -1,0 +1,15 @@
+story,prompt_id,prompt_title,condition,writer,mean_no_rate,late_no_rate,positions,words,predictions
+eq5_gpt-6-astra,5,Caribou Season at the Lodge,best_eqbench_model,gpt-6-astra,0.733,0.45,33,1064,3300
+eq5_ours,5,Caribou Season at the Lodge,our_system,Our pipeline (DeepSeek V4),0.574,0.364,51,1510,5100
+eq5_deepseek_no_system,5,Caribou Season at the Lodge,deepseek_no_system,"DeepSeek V4, no system",0.708,0.215,23,960,2300
+eq23_claude-fable-5-1,23,Notes from the Future,best_eqbench_model,claude-fable-5-1,0.236,0.077,34,1080,3400
+eq23_ours,23,Notes from the Future,our_system,Our pipeline (DeepSeek V4),0.526,0.17,46,1179,4600
+eq30_claude-fable-5-1,30,Útiseta,best_eqbench_model,claude-fable-5-1,0.346,0.058,28,1035,2800
+eq30_ours,30,Útiseta,our_system,Our pipeline (DeepSeek V4),0.403,0.18,37,1121,3700
+eq12_gpt-6-astra,12,Rehearsing Rejection,best_eqbench_model,gpt-6-astra,0.307,0.006,27,945,2700
+eq12_ours,12,Rehearsing Rejection,our_system,Our pipeline (DeepSeek V4),0.545,0.063,30,1133,3000
+eq12_deepseek_no_system,12,Rehearsing Rejection,deepseek_no_system,"DeepSeek V4, no system",0.276,0.02,36,1016,3600
+eq6_claude-fable-5-1,6,Carnival of Dangerous Intentions,best_eqbench_model,claude-fable-5-1,0.56,0.071,27,1046,2700
+eq6_ours,6,Carnival of Dangerous Intentions,our_system,Our pipeline (DeepSeek V4),0.657,0.273,54,1446,5400
+eq19_gpt-6-astra,19,High Seas and Low Vices,best_eqbench_model,gpt-6-astra,0.421,0.04,22,1024,2200
+eq19_ours,19,High Seas and Low Vices,our_system,Our pipeline (DeepSeek V4),0.533,0.356,42,1570,4200
