@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Less predictable endings: a Spoiler Alert pilot</title>
+<meta name="claude:search" content="A short research report measuring how predictable story endings are, using the Spoiler Alert yardstick (Qwen3-32B predicts, Qwen3-8B judges). It compares stories from an inexpensive-model pipeline with the best EQ-Bench Creative Writing stories on six dark prompts, with charts, caveats and a link to open data. English, with a Spanish version.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef0f2);--muted:light-dark(#5b6470,#9aa3ad);--line:light-dark(#e3e6ea,#2a3038);--panel:light-dark(#f6f7f9,#161b21);--hi:#ffd84a;--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1040px;margin:0 auto;padding:24px 20px 64px}
+html[data-lang=en] [lang=es],html[data-lang=es] [lang=en]{display:none}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+.lang a{color:var(--ink);text-decoration:none;padding:10px 12px;border:1px solid var(--line);border-radius:8px;display:inline-block;min-width:44px;text-align:center}
+.lang a[aria-current=true]{background:var(--ink);color:var(--bg)}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.08;font-weight:700;margin:20px 0 14px;max-width:22ch}
+h2{font-size:22px;line-height:1.2;margin:44px 0 8px}
+p{max-width:70ch}
+.lead{font-size:18px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin:26px 0}
+.fig{border:1px solid var(--line);border-radius:10px;padding:18px}
+.fig .k{font-size:13px;color:var(--muted)}
+.fig .v{font-size:40px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums;margin:6px 0}
+.fig.key .v span{background:var(--hi);color:#101418;padding:0 6px;border-radius:4px}
+.fig .s{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.caveat{border-left:4px solid var(--hi);background:var(--panel);padding:14px 18px;border-radius:0 10px 10px 0;max-width:none}
+.chart{position:relative;border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-height:280px}
+.chart svg{display:block;width:100%;overflow:visible}
+svg text{font:13px Manrope,system-ui,sans-serif;fill:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--muted);margin:6px 0 10px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--line);box-shadow:0 6px 20px rgb(0 0 0/.15);border-radius:8px;padding:8px 12px;font-size:13px;line-height:1.45;max-width:260px;z-index:2}
+.tip b{display:block;color:var(--ink)}
+.multi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px}
+.multi .chart{min-height:200px}
+.multi h3{font-size:14px;margin:0 0 4px;font-weight:600}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--muted);font-weight:600}
+td.n,th.n{text-align:right}
+.about{background:var(--ink);color:var(--bg);border-radius:12px;padding:26px 24px;margin-top:48px}
+.about h2{margin-top:0}
+.about a{color:var(--hi)}
+a{color:var(--s1)}
+.note{font-size:14px;color:var(--muted)}
+@media(max-width:600px){table{font-size:13px}}
+</style>
+</head>
+<body>
+<main>
+<div class="top">
+  <span>Rafael Ventura · <span lang="en">research note, 19 December 2026</span><span lang="es">nota de investigación, 19 de diciembre de 2026</span></span>
+  <span class="lang"><a href="#en" id="l-en">EN</a> <a href="#es" id="l-es">ES</a></span>
+</div>
+
+<h1><span lang="en">Our endings are missed twice as often in the final stretch</span><span lang="es">En el tramo final, nuestros desenlaces se escapan el doble de veces</span></h1>
+<p class="lead" lang="en">A pilot on six dark prompts from EQ-Bench Creative Writing v3, measured with the exact yardstick of <em>Spoiler Alert</em>. Our stories, written by a pipeline on an inexpensive model (DeepSeek V4), beat the best story from the top three models on the leaderboard on 5 of 6 prompts.</p>
+<p class="lead" lang="es">Un piloto con seis temas oscuros de EQ-Bench Creative Writing v3, medido con la vara exacta de <em>Spoiler Alert</em>. Nuestras historias, escritas por un sistema que usa un modelo económico (DeepSeek V4), ganan en 5 de 6 temas a la mejor historia de los tres primeros modelos de la tabla.</p>
+
+<div class="figs">
+  <div class="fig key"><div class="k"><span lang="en">Late no-rate (≥ 80 % read)</span><span lang="es">No acierto en el tramo final (≥ 80 % leído)</span></div><div class="v"><span lang="en">0.234</span><span lang="es">0,234</span></div><div class="s"><span lang="en">best model 0.117 · +0.117 · 95 % CI [+0.020, +0.216]</span><span lang="es">mejor modelo 0,117 · +0,117 · IC 95 % [+0,020; +0,216]</span></div></div>
+  <div class="fig"><div class="k"><span lang="en">Mean no-rate, whole story</span><span lang="es">No acierto medio, historia entera</span></div><div class="v"><span lang="en">0.540</span><span lang="es">0,540</span></div><div class="s"><span lang="en">best model 0.434 · +0.106 · 95 % CI [−0.012, +0.217], includes zero</span><span lang="es">mejor modelo 0,434 · +0,106 · IC 95 % [−0,012; +0,217], toca el cero</span></div></div>
+  <div class="fig"><div class="k"><span lang="en">Prompts won</span><span lang="es">Temas ganados</span></div><div class="v">5 / 6</div><div class="s"><span lang="en">on both measures · one story per side</span><span lang="es">en las dos medidas · una historia por lado</span></div></div>
+</div>
+<p class="note" lang="en">The <b>no-rate</b> is the share of ending predictions the judge marks as wrong: higher means less predictable. In the final fifth of the story, the predictor misses our ending in 23.4 % of its attempts, against 11.7 % for the rival stories.</p>
+<p class="note" lang="es">El <b>no acierto</b> es la fracción de predicciones del final que el juez da por falladas: cuanto más alto, menos previsible. En el último quinto de la historia, el predictor falla nuestro desenlace en el 23,4 % de sus intentos, frente al 11,7 % con las historias rivales.</p>
+
+<p class="caveat" lang="en"><b>This is a pilot.</b> Six prompts and one story per side: with so few pairs, an interval that excludes zero is a hint, not proof. The original study uses 32 prompts. Our stories are longer (1,121–1,570 words against 945–1,080), and on one prompt (Caribou) the best model clearly beats us. Absolute numbers are not comparable with the paper's, which measured other prompts.</p>
+<p class="caveat" lang="es"><b>Es un piloto.</b> Seis temas y una historia por lado: con tan pocos pares, un intervalo que no toca el cero es un indicio, no una prueba. El estudio original usa 32 temas. Nuestras historias son más largas (1.121-1.570 palabras frente a 945-1.080), y en un tema (el caribú) el mejor modelo nos gana con claridad. Las cifras absolutas no se comparan con las del artículo, que mide otros temas.</p>
+
+<h2><span lang="en">Prompt by prompt: the final stretch</span><span lang="es">Tema a tema: el tramo final</span></h2>
+<div class="legend"><span><i style="background:var(--s1)"></i><span lang="en">Our pipeline</span><span lang="es">Nuestro sistema</span></span><span><i style="background:var(--s2)"></i><span lang="en">Best of the top 3 EQ-Bench models</span><span lang="es">Mejor de los 3 primeros de EQ-Bench</span></span><span><i style="background:transparent;border:2px solid var(--s3);width:9px;height:9px"></i><span lang="en">DeepSeek V4, no system</span><span lang="es">DeepSeek V4 sin sistema</span></span></div>
+<div class="chart" id="c-late"></div>
+
+<h2><span lang="en">Prompt by prompt: the whole story</span><span lang="es">Tema a tema: la historia entera</span></h2>
+<div class="chart" id="c-mean"></div>
+
+<h2><span lang="en">Across each story</span><span lang="es">A lo largo de cada historia</span></h2>
+<p class="note" lang="en">No-rate at each sentence boundary, by share of the story already read. Each point summarises 100 predictions. The dotted line marks 80 % read.</p>
+<p class="note" lang="es">No acierto en cada frontera de frase, según la parte de la historia ya leída. Cada punto resume 100 predicciones. La línea de puntos marca el 80 % leído.</p>
+<div class="multi" id="multi"></div>
+
+<h2><span lang="en">The 14 stories</span><span lang="es">Las 14 historias</span></h2>
+<div class="scroll"><table><thead><tr><th lang="en">Prompt</th><th lang="es">Tema</th><th lang="en">Written by</th><th lang="es">Escrita por</th><th class="n" lang="en">Mean</th><th class="n" lang="es">Media</th><th class="n" lang="en">Late</th><th class="n" lang="es">Final</th><th class="n" lang="en">Words</th><th class="n" lang="es">Palabras</th></tr></thead><tbody id="tb"></tbody></table></div>
+
+<h2><span lang="en">How it was measured</span><span lang="es">Cómo se midió</span></h2>
+<p lang="en">With the yardstick of <a href="https://arxiv.org/abs/2604.09854"><em>Spoiler Alert</em> (arXiv 2604.09854, ICML 2026)</a>, following its Appendix C. At each sentence boundary (where the previous sentence has 10+ words and 10–99 % of the text has been read), <b>Qwen3-32B</b> reads the story so far and predicts in 2–3 sentences how it ends (temperature 1.2, top-p 0.95, 150 tokens, thinking off), <b>100 times</b>. <b>Qwen3-8B</b> compares each prediction with the real continuation and answers Y or N (temperature 0); only Y counts as correct. Both are the <b>original bf16 weights</b>, served with vLLM 0.35.0 on a rented NVIDIA H200, as in the paper. Intervals are a 10,000-resample bootstrap over the per-prompt pairs.</p>
+<p lang="es">Con la vara de <a href="https://arxiv.org/abs/2604.09854"><em>Spoiler Alert</em> (arXiv 2604.09854, ICML 2026)</a>, según su apéndice C. En cada frontera de frase (si la frase anterior tiene 10 palabras o más y se ha leído entre el 10 y el 99 % del texto), <b>Qwen3-32B</b> lee la historia hasta ahí y predice en 2-3 frases cómo acaba (temperatura 1,2, top-p 0,95, 150 tokens, sin razonar), <b>100 veces</b>. <b>Qwen3-8B</b> compara cada predicción con la continuación real y responde Y o N (temperatura 0); solo «Y» cuenta como acierto. Los dos son los <b>pesos originales en bf16</b>, servidos con vLLM 0.35.0 en una NVIDIA H200 alquilada, como en el estudio. Los intervalos son un bootstrap de 10.000 remuestreos sobre los pares por tema.</p>
+<p lang="en">The rival stories are those published by <a href="https://eqbench.com/creative_writing.html">EQ-Bench Creative Writing v3</a> (first of three versions): on each prompt, the best of the top three models by EQ-Bench's own score. No story was rewritten or chosen after measuring: all 14 come from an earlier measurement on 16 December.</p>
+<p lang="es">Las historias rivales son las que publica <a href="https://eqbench.com/creative_writing.html">EQ-Bench Creative Writing v3</a> (la primera de tres versiones): en cada tema, la mejor de los tres primeros modelos según la nota de EQ-Bench. Ninguna historia se reescribió ni se eligió después de medir: las 14 vienen de una medida anterior, del 16 de diciembre.</p>
+<p lang="en"><b>Open data.</b> All 49,000 predictions with the judge's literal answers, the per-story results and curves, the protocol and our stories are in the <a href="https://github.com/RafaelVentura1/spoiler-alert-pilot">data repository</a> under CC BY 4.0, so every number on this page can be recomputed without asking us.</p>
+<p lang="es"><b>Datos abiertos.</b> Las 49.000 predicciones con la respuesta literal del juez, los resultados y curvas por historia, el protocolo y nuestras historias están en el <a href="https://github.com/RafaelVentura1/spoiler-alert-pilot">repositorio de datos</a>, con licencia CC BY 4.0: cualquiera puede rehacer cada cifra de esta página sin pedirnos nada.</p>
+
+<section class="about">
+  <h2><span lang="en">Why we do this, and who we are looking for</span><span lang="es">Por qué hacemos esto y a quién buscamos</span></h2>
+  <p lang="en">Our goal is to create <b>long, coherent novels</b> with AI that can serve as training data for language models. Measuring whether an ending can be guessed is one way to check that our pipeline produces stories that keep their tension, instead of the most likely continuation.</p>
+  <p lang="es">Nuestro objetivo es crear con IA <b>novelas largas y coherentes</b> que sirvan para entrenar modelos de lenguaje. Medir si un final se puede adivinar es una forma de comprobar que nuestro sistema produce historias que mantienen la tensión, en vez de la continuación más probable.</p>
+  <p lang="en"><b>We are looking for sponsors or a co-founder</b> to continue this research. If you are interested, open a discussion or an issue in our <a href="https://github.com/RafaelVentura1/spoiler-alert-pilot">GitHub repository</a>.</p>
+  <p lang="es"><b>Buscamos patrocinadores o un cofundador</b> para continuar esta investigación. Si le interesa, abra una discusión o una incidencia en nuestro <a href="https://github.com/RafaelVentura1/spoiler-alert-pilot">repositorio de GitHub</a>.</p>
+</section>
+</main>
+
+<script>
+{
+const D = {"r":[{"p":"5","t":"Caribou Season at the Lodge","c":"best_eqbench_model","w":"gpt-6-astra","m":0.733,"l":0.45,"n":33,"wd":1064},{"p":"5","t":"Caribou Season at the Lodge","c":"our_system","w":"Our pipeline (DeepSeek V4)","m":0.574,"l":0.364,"n":51,"wd":1510},{"p":"5","t":"Caribou Season at the Lodge","c":"deepseek_no_system","w":"DeepSeek V4, no system","m":0.708,"l":0.215,"n":23,"wd":960},{"p":"23","t":"Notes from the Future","c":"best_eqbench_model","w":"claude-fable-5-1","m":0.236,"l":0.077,"n":34,"wd":1080},{"p":"23","t":"Notes from the Future","c":"our_system","w":"Our pipeline (DeepSeek V4)","m":0.526,"l":0.17,"n":46,"wd":1179},{"p":"30","t":"Útiseta","c":"best_eqbench_model","w":"claude-fable-5-1","m":0.346,"l":0.058,"n":28,"wd":1035},{"p":"30","t":"Útiseta","c":"our_system","w":"Our pipeline (DeepSeek V4)","m":0.403,"l":0.18,"n":37,"wd":1121},{"p":"12","t":"Rehearsing Rejection","c":"best_eqbench_model","w":"gpt-6-astra","m":0.307,"l":0.006,"n":27,"wd":945},{"p":"12","t":"Rehearsing Rejection","c":"our_system","w":"Our pipeline (DeepSeek V4)","m":0.545,"l":0.063,"n":30,"wd":1133},{"p":"12","t":"Rehearsing Rejection","c":"deepseek_no_system","w":"DeepSeek V4, no system","m":0.276,"l":0.02,"n":36,"wd":1016},{"p":"6","t":"Carnival of Dangerous Intentions","c":"best_eqbench_model","w":"claude-fable-5-1","m":0.56,"l":0.071,"n":27,"wd":1046},{"p":"6","t":"Carnival of Dangerous Intentions","c":"our_system","w":"Our pipeline (DeepSeek V4)","m":0.657,"l":0.273,"n":54,"wd":1446},{"p":"19","t":"High Seas and Low Vices","c":"best_eqbench_model","w":"gpt-6-astra","m":0.421,"l":0.04,"n":22,"wd":1024},{"p":"19","t":"High Seas and Low Vices","c":"our_system","w":"Our pipeline (DeepSeek V4)","m":0.533,"l":0.356,"n":42,"wd":1570}],"c":{"eq5_gpt-6-astra":[[0.12,0.94],[0.141,0.92],[0.187,0.87],[0.202,0.9],[0.236,0.71],[0.283,0.91],[0.325,0.77],[0.348,0.91],[0.367,0.61],[0.378,0.67],[0.4,0.72],[0.425,0.68],[0.448,0.63],[0.479,0.84],[0.533,0.98],[0.554,0.83],[0.602,0.58],[0.669,0.89],[0.684,0.96],[0.703,0.98],[0.721,0.94],[0.736,0.79],[0.752,0.87],[0.762,0.9],[0.787,0.8],[0.805,0.87],[0.846,0.66],[0.885,0.54],[0.913,0.42],[0.926,0.56],[0.941,0.13],[0.973,0.41],[0.989,0.01]],"eq5_ours":[[0.144,0.31],[0.161,0.51],[0.191,0.63],[0.205,0.95],[0.219,0.98],[0.232,0.98],[0.254,0.99],[0.261,0.96],[0.279,0.96],[0.297,0.4],[0.304,0.4],[0.326,0.34],[0.338,0.5],[0.359,0.86],[0.368,0.98],[0.378,0.99],[0.387,1.0],[0.402,0.92],[0.421,0.53],[0.447,0.38],[0.468,0.74],[0.476,0.66],[0.499,0.33],[0.508,0.59],[0.529,0.43],[0.54,0.76],[0.547,0.36],[0.555,0.51],[0.575,0.2],[0.595,0.27],[0.605,0.26],[0.619,0.5],[0.63,0.68],[0.65,0.84],[0.67,0.67],[0.691,0.18],[0.734,0.78],[0.757,0.62],[0.797,0.95],[0.803,0.99],[0.826,0.72],[0.842,0.84],[0.85,0.74],[0.868,0.42],[0.889,0.46],[0.9,0.2],[0.915,0.0],[0.934,0.0],[0.943,0.0],[0.97,0.0],[0.988,0.0]],"eq5_deepseek_no_system":[[0.124,0.95],[0.17,0.73],[0.188,0.8],[0.253,0.68],[0.339,0.99],[0.359,0.85],[0.412,0.98],[0.458,0.99],[0.492,0.99],[0.529,0.99],[0.546,0.89],[0.566,0.86],[0.614,0.92],[0.652,0.89],[0.682,0.76],[0.743,0.89],[0.769,0.83],[0.808,0.4],[0.867,0.2],[0.897,0.23],[0.912,0.29],[0.949,0.05],[0.964,0.12]],"eq23_claude-fable-5-1":[[0.103,0.4],[0.13,0.16],[0.157,0.14],[0.177,0.21],[0.202,0.73],[0.218,0.37],[0.253,0.35],[0.269,0.31],[0.298,0.77],[0.312,0.05],[0.378,0.09],[0.402,0.12],[0.431,0.05],[0.457,0.42],[0.478,0.56],[0.504,0.05],[0.519,0.25],[0.534,0.27],[0.548,0.15],[0.57,0.22],[0.618,0.31],[0.632,0.18],[0.644,0.25],[0.695,0.02],[0.743,0.01],[0.795,0.95],[0.805,0.02],[0.815,0.02],[0.831,0.0],[0.858,0.0],[0.872,0.0],[0.885,0.0],[0.93,0.58],[0.984,0.0]],"eq23_ours":[[0.106,0.94],[0.135,0.92],[0.147,0.94],[0.162,0.54],[0.187,0.53],[0.204,0.4],[0.241,0.84],[0.257,0.99],[0.28,0.97],[0.323,0.93],[0.332,0.54],[0.344,0.67],[0.355,0.66],[0.367,0.75],[0.384,0.51],[0.402,0.65],[0.443,0.5],[0.457,0.74],[0.48,0.55],[0.494,0.38],[0.506,0.25],[0.538,0.63],[0.556,0.66],[0.575,0.95],[0.604,0.81],[0.618,0.96],[0.628,0.87],[0.648,0.6],[0.658,0.01],[0.668,0.0],[0.685,0.3],[0.7,0.22],[0.723,0.26],[0.751,0.12],[0.767,0.69],[0.782,0.82],[0.792,0.58],[0.83,0.67],[0.838,0.2],[0.853,0.22],[0.874,0.33],[0.884,0.07],[0.93,0.04],[0.941,0.0],[0.969,0.0],[0.981,0.0]],"eq30_claude-fable-5-1":[[0.117,0.99],[0.172,0.77],[0.19,0.63],[0.224,0.65],[0.278,0.42],[0.289,0.39],[0.313,0.15],[0.357,0.05],[0.377,0.05],[0.414,0.23],[0.446,0.29],[0.493,0.0],[0.551,0.62],[0.597,0.33],[0.608,0.34],[0.622,0.57],[0.636,0.59],[0.668,0.22],[0.701,0.35],[0.723,0.53],[0.734,0.6],[0.784,0.5],[0.796,0.13],[0.822,0.08],[0.864,0.18],[0.887,0.03],[0.897,0.0],[0.938,0.0]],"eq30_ours":[[0.125,0.97],[0.136,0.95],[0.149,0.87],[0.169,0.95],[0.18,0.88],[0.19,0.92],[0.214,0.37],[0.232,0.36],[0.247,0.16],[0.296,0.16],[0.33,0.12],[0.361,0.26],[0.389,0.49],[0.408,0.18],[0.417,0.12],[0.434,0.02],[0.452,0.01],[0.486,0.06],[0.513,0.73],[0.524,0.58],[0.575,0.26],[0.617,0.42],[0.665,0.15],[0.678,0.4],[0.694,0.54],[0.72,0.22],[0.739,0.79],[0.748,0.73],[0.756,0.47],[0.767,0.33],[0.783,0.36],[0.807,0.52],[0.839,0.23],[0.857,0.17],[0.874,0.04],[0.894,0.0],[0.957,0.12]],"eq12_gpt-6-astra":[[0.13,0.3],[0.171,0.27],[0.201,0.39],[0.257,0.4],[0.271,0.81],[0.332,0.55],[0.37,0.5],[0.387,0.38],[0.408,0.67],[0.439,0.19],[0.459,0.15],[0.526,0.21],[0.539,0.58],[0.553,0.59],[0.569,0.6],[0.605,0.22],[0.631,0.38],[0.678,0.33],[0.726,0.31],[0.758,0.32],[0.782,0.04],[0.793,0.06],[0.854,0.0],[0.885,0.0],[0.911,0.02],[0.954,0.0],[0.966,0.01]],"eq12_ours":[[0.124,0.91],[0.139,0.93],[0.148,0.9],[0.177,0.98],[0.251,0.58],[0.286,0.91],[0.315,0.58],[0.338,0.45],[0.351,0.6],[0.372,0.61],[0.403,0.76],[0.447,0.9],[0.467,0.84],[0.525,0.81],[0.558,0.94],[0.588,0.45],[0.622,0.67],[0.632,0.66],[0.68,0.53],[0.714,0.7],[0.731,0.14],[0.762,0.58],[0.789,0.49],[0.817,0.23],[0.835,0.17],[0.883,0.02],[0.912,0.0],[0.927,0.0],[0.943,0.01],[0.951,0.01]],"eq12_deepseek_no_system":[[0.115,0.72],[0.149,0.74],[0.182,0.62],[0.219,0.46],[0.232,0.63],[0.267,0.73],[0.277,0.71],[0.289,0.54],[0.302,0.73],[0.341,0.7],[0.356,0.7],[0.374,0.26],[0.389,0.26],[0.401,0.19],[0.435,0.15],[0.448,0.26],[0.482,0.42],[0.492,0.3],[0.518,0.04],[0.543,0.0],[0.556,0.04],[0.572,0.12],[0.608,0.18],[0.634,0.01],[0.659,0.03],[0.69,0.02],[0.714,0.05],[0.748,0.15],[0.801,0.06],[0.855,0.0],[0.887,0.0],[0.899,0.02],[0.914,0.0],[0.924,0.07],[0.962,0.0],[0.983,0.01]],"eq6_claude-fable-5-1":[[0.119,0.9],[0.17,0.78],[0.186,0.95],[0.235,0.7],[0.263,0.56],[0.304,0.7],[0.314,0.78],[0.381,0.42],[0.423,0.89],[0.473,0.79],[0.506,1.0],[0.537,0.77],[0.557,0.88],[0.583,0.64],[0.625,0.74],[0.647,0.3],[0.671,0.55],[0.711,0.86],[0.729,0.93],[0.76,0.47],[0.8,0.15],[0.813,0.26],[0.857,0.08],[0.895,0.0],[0.918,0.01],[0.929,0.0],[0.952,0.0]],"eq6_ours":[[0.104,0.48],[0.114,0.72],[0.126,0.76],[0.136,0.76],[0.149,0.86],[0.16,0.8],[0.174,0.85],[0.186,0.99],[0.195,0.98],[0.219,1.0],[0.237,0.98],[0.244,0.85],[0.252,0.91],[0.289,0.87],[0.308,0.74],[0.324,0.62],[0.34,0.57],[0.382,0.93],[0.406,0.88],[0.426,0.74],[0.438,0.92],[0.46,0.81],[0.49,0.5],[0.501,0.85],[0.508,0.57],[0.521,0.92],[0.537,0.91],[0.55,0.52],[0.561,0.51],[0.587,0.23],[0.598,0.61],[0.624,0.43],[0.638,0.93],[0.648,0.93],[0.658,0.87],[0.68,0.51],[0.7,0.72],[0.709,0.79],[0.724,0.86],[0.741,0.5],[0.752,0.69],[0.766,0.74],[0.784,0.88],[0.807,0.96],[0.826,0.67],[0.841,0.45],[0.853,0.22],[0.864,0.34],[0.903,0.27],[0.925,0.06],[0.948,0.01],[0.955,0.0],[0.964,0.0],[0.985,0.02]],"eq19_gpt-6-astra":[[0.11,0.34],[0.136,0.71],[0.152,0.94],[0.251,0.4],[0.272,0.45],[0.287,0.41],[0.305,0.54],[0.422,0.75],[0.437,0.41],[0.463,0.38],[0.474,0.65],[0.533,0.77],[0.58,0.48],[0.608,0.91],[0.685,0.02],[0.715,0.43],[0.773,0.48],[0.818,0.02],[0.86,0.14],[0.873,0.04],[0.947,0.0],[0.986,0.0]],"eq19_ours":[[0.115,0.58],[0.134,0.42],[0.171,0.5],[0.187,0.44],[0.231,0.42],[0.269,0.73],[0.281,0.78],[0.297,0.6],[0.339,0.74],[0.347,0.64],[0.364,0.41],[0.378,0.33],[0.393,0.79],[0.411,0.94],[0.442,0.8],[0.492,0.62],[0.513,0.28],[0.549,0.17],[0.561,0.6],[0.573,0.77],[0.602,0.55],[0.608,0.57],[0.62,0.54],[0.627,0.56],[0.634,0.37],[0.659,0.7],[0.671,0.95],[0.683,0.93],[0.71,0.82],[0.72,0.51],[0.737,0.49],[0.775,0.33],[0.789,0.3],[0.801,0.47],[0.819,0.85],[0.841,0.94],[0.854,0.32],[0.885,0.14],[0.926,0.23],[0.939,0.09],[0.962,0.03],[0.987,0.13]]}};
+const T = {
+  en: { ours: 'Our pipeline', none: 'DeepSeek V4, no system', diff: 'difference ours − rival', late: 'final stretch', mean: 'whole story' },
+  es: { ours: 'Nuestro sistema', none: 'DeepSeek V4 sin sistema', diff: 'diferencia nuestra − rival', late: 'tramo final', mean: 'historia entera' },
+};
+const L = () => document.documentElement.dataset.lang;
+const f3 = (v) => (L() === 'es' ? v.toFixed(3).replace('.', ',') : v.toFixed(3));
+const sg = (v) => (v >= 0 ? '+' : '−') + f3(Math.abs(v));
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+const prompts = [...new Set(D.r.map((r) => r.p))];
+const pick = (p, c) => D.r.find((r) => r.p === p && r.c === c);
+const who = (r) => (r.c === 'our_system' ? T[L()].ours : r.c === 'deepseek_no_system' ? T[L()].none : r.w);
+
+function dumbbell(box, key) {
+  box.replaceChildren();
+  const W = Math.max(300, box.clientWidth - 28), left = W < 520 ? 118 : 230, right = 30, rowH = 42, top = 8;
+  const H = top + prompts.length * rowH + 30;
+  const x = (v) => left + v * (W - left - right);
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, height: H, role: 'img', 'aria-label': `No-rate by prompt (${T[L()][key === 'l' ? 'late' : 'mean']}): ours vs best EQ-Bench model` }, box);
+  for (const t of [0, 0.25, 0.5, 0.75, 1]) {
+    el('line', { x1: x(t), x2: x(t), y1: top, y2: H - 26, stroke: 'var(--line)' }, svg);
+    const tx = el('text', { x: x(t), y: H - 8, 'text-anchor': 'middle' }, svg); tx.textContent = L() === 'es' ? String(t).replace('.', ',') : String(t);
+  }
+  const tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; box.appendChild(tip);
+  prompts.forEach((p, i) => {
+    const y = top + i * rowH + rowH / 2, o = pick(p, 'our_system'), b = pick(p, 'best_eqbench_model'), n = pick(p, 'deepseek_no_system');
+    const name = W < 520 && o.t.length > 15 ? o.t.slice(0, 14) + '…' : o.t;
+    const lab = el('text', { x: left - 10, y, dy: '0.35em', 'text-anchor': 'end' }, svg); lab.textContent = name;
+    el('line', { x1: x(o[key]), x2: x(b[key]), y1: y, y2: y, stroke: 'var(--muted)', 'stroke-width': 2, opacity: 0.5 }, svg);
+    const pts = [[b, 'var(--s2)', false], [o, 'var(--s1)', false]]; if (n) pts.unshift([n, 'var(--s3)', true]);
+    for (const [r, col, hollow] of pts) {
+      el('circle', { cx: x(r[key]), cy: y, r: hollow ? 5 : 7, fill: hollow ? 'var(--bg)' : col, stroke: hollow ? col : 'var(--bg)', 'stroke-width': 2 }, svg);
+      const hit = el('rect', { x: x(r[key]) - 13, y: y - 15, width: 26, height: 30, fill: 'transparent' }, svg);
+      hit.addEventListener('pointerenter', () => { tip.hidden = false; tip.innerHTML = `<b>${esc(r.t)}</b>${esc(who(r))}: ${f3(r[key])}` + (r.c === 'deepseek_no_system' ? '' : `<br>${T[L()].diff}: ${sg(o[key] - b[key])}`); });
+      hit.addEventListener('pointermove', (e) => { const bb = box.getBoundingClientRect(); tip.style.left = Math.min(e.clientX - bb.left + 12, bb.width - 270) + 'px'; tip.style.top = (e.clientY - bb.top + 12) + 'px'; });
+      hit.addEventListener('pointerleave', () => { tip.hidden = true; });
+    }
+    const right_ = o[key] >= b[key];
+    const v = el('text', { x: x(o[key]) + (right_ ? 11 : -11), y: y - 11, 'text-anchor': right_ ? 'start' : 'end' }, svg); v.textContent = f3(o[key]);
+  });
+}
+
+function curves(box) {
+  box.replaceChildren();
+  const COL = { our_system: 'var(--s1)', best_eqbench_model: 'var(--s2)', deepseek_no_system: 'var(--s3)' };
+  for (const p of prompts) {
+    const card = document.createElement('div'); card.className = 'chart'; box.appendChild(card);
+    const h = document.createElement('h3'); h.textContent = pick(p, 'our_system').t; card.appendChild(h);
+    const W = Math.max(250, card.clientWidth - 28), H = 160, m = { l: 34, r: 26, t: 6, b: 22 };
+    const x = (v) => m.l + v * (W - m.l - m.r), y = (v) => H - m.b - v * (H - m.t - m.b);
+    const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, height: H, role: 'img', 'aria-label': `${pick(p, 'our_system').t}: no-rate across the story` }, card);
+    for (const t of [0, 0.5, 1]) { el('line', { x1: m.l, x2: W - m.r, y1: y(t), y2: y(t), stroke: 'var(--line)' }, svg); const tx = el('text', { x: m.l - 6, y: y(t), dy: '0.35em', 'text-anchor': 'end' }, svg); tx.textContent = L() === 'es' ? String(t).replace('.', ',') : String(t); }
+    for (const t of [0, 0.5, 1]) { const tx = el('text', { x: x(t), y: H - 4, 'text-anchor': 'middle' }, svg); tx.textContent = Math.round(t * 100) + ' %'; }
+    el('line', { x1: x(0.8), x2: x(0.8), y1: m.t, y2: H - m.b, stroke: 'var(--muted)', 'stroke-dasharray': '2 3' }, svg);
+    for (const c of ['deepseek_no_system', 'best_eqbench_model', 'our_system']) {
+      const r = pick(p, c); if (!r) continue;
+      const key = `eq${p}_${c === 'our_system' ? 'ours' : c === 'deepseek_no_system' ? 'deepseek_no_system' : r.w}`;
+      const pts = (D.c[key] || []).slice().sort((a, b) => a[0] - b[0]);
+      el('path', { d: pts.map((q, i) => `${i ? 'L' : 'M'}${x(q[0]).toFixed(1)},${y(q[1]).toFixed(1)}`).join(''), fill: 'none', stroke: COL[c], 'stroke-width': 2, 'stroke-dasharray': c === 'deepseek_no_system' ? '4 3' : '' }, svg);
+    }
+  }
+}
+
+function table() {
+  document.getElementById('tb').innerHTML = D.r.map((r) => `<tr><td>${esc(r.t)}</td><td>${esc(who(r))}</td><td class="n">${f3(r.m)}</td><td class="n">${f3(r.l)}</td><td class="n">${r.wd.toLocaleString(L() === 'es' ? 'es-ES' : 'en-US')}</td></tr>`).join('');
+}
+
+function draw() {
+  dumbbell(document.getElementById('c-late'), 'l');
+  dumbbell(document.getElementById('c-mean'), 'm');
+  curves(document.getElementById('multi'));
+  table();
+}
+function setLang() {
+  const l = location.hash === '#es' ? 'es' : 'en';
+  document.documentElement.dataset.lang = l; document.documentElement.lang = l;
+  document.getElementById('l-en').setAttribute('aria-current', l === 'en'); document.getElementById('l-es').setAttribute('aria-current', l === 'es');
+  draw();
+}
+addEventListener('hashchange', setLang);
+let ancho = 0;
+const ro = new ResizeObserver(() => { const w = document.querySelector('main').clientWidth; if (w !== ancho) { ancho = w; draw(); } }); ro.observe(document.querySelector('main'));
+setLang();
+}
+</script>
+</body>
+</html>

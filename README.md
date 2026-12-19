@@ -2,6 +2,8 @@
 
 **Rafael Ventura · measured on 19 December 2026**
 
+**Read the report:** [rafaelventura1.github.io/spoiler-alert-pilot](https://rafaelventura1.github.io/spoiler-alert-pilot/) (English and Spanish)
+
 We measured how predictable story endings are with the yardstick of *Spoiler Alert* (arXiv [2604.09854](https://arxiv.org/abs/2604.09854), ICML 2026), following its Appendix C as closely as we could. We compared stories written by our pipeline, which runs on an inexpensive model (DeepSeek V4), with the best story from the top three models on the [EQ-Bench Creative Writing v3](https://eqbench.com/creative_writing.html) leaderboard, on six dark prompts from that benchmark.
 
 **This is a pilot.** It covers six prompts with one story per side; the original study uses 32 prompts. Read the caveats below before citing any number.
